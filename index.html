@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calculadora Score R.E.N.A.L.</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; max-width: 800px; }
+        .section { margin-bottom: 15px; padding: 10px; border-left: 3px solid #007acc; }
+        select, input { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; }
+        .resultado { background: #f8f9fa; padding: 20px; margin-top: 20px; border-radius: 8px; border: 1px solid #dee2e6; }
+        h2 { color: #0056b3; }
+        .score-alta { color: #dc3545; font-weight: bold; }
+        .score-media { color: #ffc107; font-weight: bold; }
+        .score-baixa { color: #28a745; font-weight: bold; }
+        .medidas-container { display: flex; gap: 10px; flex-wrap: wrap; }
+        .medida-item { flex: 1; min-width: 120px; }
+    </style>
+</head>
+<body>
+    <h2>🏥 Calculadora Score R.E.N.A.L. Nephrometry</h2>
+    
+    <div class="section">
+        <label><strong>R - Maior Diâmetro (usado para score):</strong></label>
+        <select id="tamanho">
+            <option value="1">≤ 4 cm (1 ponto)</option>
+            <option value="2">> 4 cm e < 7 cm (2 pontos)</option>
+            <option value="3">≥ 7 cm (3 pontos)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>E - Exofiticidade:</strong></label>
+        <select id="exofiticidade">
+            <option value="1">≥ 50% exofítico (1 ponto)</option>
+            <option value="2">< 50% exofítico (2 pontos)</option>
+            <option value="3">Totalmente endofítico (3 pontos)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>N - Relação com Sistema Coletor:</strong></label>
+        <select id="coletor">
+            <option value="1">≥ 7 mm de distância (1 ponto)</option>
+            <option value="2">> 4 mm mas < 7 mm (2 pontos)</option>
+            <option value="3">≤ 4 mm ou contato (3 pontos)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>A - Localização Anterior/Posterior:</strong></label>
+        <select id="localizacao">
+            <option value="a">ANTERIOR (a)</option>
+            <option value="p">POSTERIOR (p)</option>
+            <option value="x">INDETERMINADA (x)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>L - Localização em Relação aos Polos:</strong></label>
+        <select id="polar">
+            <option value="1">Totalmente acima/abaixo das linhas polares (1 ponto)</option>
+            <option value="2">Cruza o equador renal (2 pontos)</option>
+            <option value="3">Abrange todo eixo OU ≥50% entre polos (3 pontos)</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>Medidas do Tumor (cm):</strong></label>
+        <div class="medidas-container">
+            <div class="medida-item">
+                <label>Cranio-caudal (CC):</label>
+                <input type="number" id="medida_cc" value="3.0" step="0.1" min="0.1" max="20">
+            </div>
+            <div class="medida-item">
+                <label>Transverso (TV):</label>
+                <input type="number" id="medida_tv" value="2.5" step="0.1" min="0.1" max="20">
+            </div>
+            <div class="medida-item">
+                <label>Ântero-posterior (AP):</label>
+                <input type="number" id="medida_ap" value="2.0" step="0.1" min="0.1" max="20">
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <label><strong>Lado:</strong></label>
+        <select id="lado">
+            <option value="Direito">Direito</option>
+            <option value="Esquerdo">Esquerdo</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label><strong>Envolvimento do Hilo Renal (sufixo "h"):</strong></label>
+        <select id="hilo">
+            <option value="">Não - sem envolvimento hilar</option>
+            <option value="h">Sim - tumor contacta/abrange o hilo renal</option>
+        </select>
+    </div>
+
+    <div class="resultado">
+        <h3>📝 Laudo Automático:</h3>
+        <p id="laudo">Selecione as opções acima para gerar o laudo...</p>
+        
+        <h3>🎯 Score R.E.N.A.L.:</h3>
+        <p id="score">-</p>
+        
+        <h3>📋 Classificação de Complexidade Cirúrgica:</h3>
+        <p id="complexidade">-</p>
+    </div>
+
+    <script>
+        function atualizarLaudo() {
+            // Obter valores
+            const medidaCC = document.getElementById('medida_cc').value;
+            const medidaTV = document.getElementById('medida_tv').value;
+            const medidaAP = document.getElementById('medida_ap').value;
+            const lado = document.getElementById('lado').value;
+            const sufixoH = document.getElementById('hilo').value;
+            
+            // Textos descritivos
+            const textosExofiticidade = {
+                '1': 'de caráter predominantemente exofítico (>50%)',
+                '2': 'com componente exofítico parcial (<50%)', 
+                '3': 'de caráter totalmente endofítico'
+            };
+            
+            const textosColetor = {
+                '1': 'localizado a mais de 7 mm do sistema coletor/sinusal renal',
+                '2': 'situado a menos de 7 mm do sistema coletor',
+                '3': 'em íntimo contato/abrangendo o sistema coletor ou seio renal'
+            };
+            
+            const textosLocalizacao = {
+                'a': 'em face anterior',
+                'p': 'em face posterior',
+                'x': 'em topografia indeterminada em relação ao plano coronal'
+            };
+            
+            const textosPolar = {
+                '1': 'restrito ao polo renal',
+                '2': 'que cruza o equador renal',
+                '3': 'com abrangência transmural ou localização central'
+            };
+
+            // Calcular score (usa o maior diâmetro selecionado no dropdown)
+            const R = parseInt(document.getElementById('tamanho').value);
+            const E = parseInt(document.getElementById('exofiticidade').value);
+            const N = parseInt(document.getElementById('coletor').value);
+            const L = parseInt(document.getElementById('polar').value);
+            const scoreTotal = R + E + N + L;
+            const scoreCompleto = `${scoreTotal}${sufixoH}`;
+
+            // Gerar laudo com todas as medidas
+            const laudo = `Nódulo renal ${lado} medindo ${medidaCC} x ${medidaTV} x ${medidaAP} cm (CC x TV x AP), ${textosExofiticidade[document.getElementById('exofiticidade').value]}, ${textosColetor[document.getElementById('coletor').value]}, ${textosLocalizacao[document.getElementById('localizacao').value]} do rim, ${textosPolar[document.getElementById('polar').value]}.`;
+
+            // Classificar complexidade
+            let complexidade = '';
+            let classeComplexidade = '';
+            
+            if (scoreTotal >= 4 && scoreTotal <= 6) {
+                complexidade = 'BAIXA';
+                classeComplexidade = 'score-baixa';
+            } else if (scoreTotal >= 7 && scoreTotal <= 9) {
+                complexidade = 'MÉDIA';
+                classeComplexidade = 'score-media';
+            } else if (scoreTotal >= 10 && scoreTotal <= 12) {
+                complexidade = 'ALTA';
+                classeComplexidade = 'score-alta';
+            }
+
+            // Adicionar informação do hilo se aplicável
+            let infoHilo = '';
+            if (sufixoH === 'h') {
+                infoHilo = ' - <strong>com envolvimento do hilo renal</strong> (aumenta complexidade cirúrgica)';
+            }
+
+            // Atualizar tela
+            document.getElementById('laudo').textContent = laudo;
+            document.getElementById('score').innerHTML = `<span class="${classeComplexidade}">Score: ${scoreCompleto} pontos</span> (R${R} + E${E} + N${N} + L${L}${sufixoH ? ' + h' : ''})`;
+            document.getElementById('complexidade').innerHTML = `<span class="${classeComplexidade}">Complexidade: ${complexidade}</span>${infoHilo}`;
+        }
+
+        // Atualizar quando qualquer campo mudar
+        document.querySelectorAll('select, input').forEach(element => {
+            element.addEventListener('change', atualizarLaudo);
+            element.addEventListener('input', atualizarLaudo);
+        });
+
+        // Atualizar inicialmente
+        atualizarLaudo();
+    </script>
+
+    <div style="margin-top: 30px; padding: 15px; background: #e9ecef; border-radius: 5px; font-size: 0.9em;">
+        <strong>💡 Informações sobre o Score R.E.N.A.L.:</strong>
+        <ul>
+            <li><strong>R (Raio):</strong> Baseado no maior diâmetro do tumor</li>
+            <li><strong>E (Exofiticidade):</strong> Proporção do tumor que se projeta para fora do rim</li>
+            <li><strong>N (Nearness):</strong> Distância do tumor ao sistema coletor</li>
+            <li><strong>A (Anterior/Posterior):</strong> Localização em relação ao plano coronal</li>
+            <li><strong>L (Location):</strong> Posição em relação aos polos renais</li>
+            <li><strong>Sufixo "h":</strong> Adicionado quando há envolvimento do hilo renal</li>
+            <li>Baseado em: Kutikov A, Uzzo RG. J Urol. 2009;182(3):844-853</li>
+        </ul>
+    </div>
+</body>
+</html>
