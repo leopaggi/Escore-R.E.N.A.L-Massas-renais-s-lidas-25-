@@ -14,6 +14,8 @@
         .score-baixa { color: #28a745; font-weight: bold; }
         .medidas-container { display: flex; gap: 10px; flex-wrap: wrap; }
         .medida-item { flex: 1; min-width: 120px; }
+        .copy-btn { background: #007acc; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-top: 10px; }
+        .copy-btn:hover { background: #0056b3; }
     </style>
 </head>
 <body>
@@ -102,10 +104,12 @@
         <h3>📝 Laudo Automático:</h3>
         <p id="laudo">Selecione as opções acima para gerar o laudo...</p>
         
-        <h3>🎯 Score R.E.N.A.L.:</h3>
-        <p id="score">-</p>
+        <h3>🎯 Score R.E.N.A.L. Simplificado (Copiar e Colar):</h3>
+        <p id="score-simplificado">-</p>
+        <button class="copy-btn" onclick="copiarScore()">📋 Copiar Score</button>
         
-        <h3>📋 Classificação de Complexidade Cirúrgica:</h3>
+        <h3>📋 Detalhes do Score:</h3>
+        <p id="score-detalhes">-</p>
         <p id="complexidade">-</p>
     </div>
 
@@ -151,8 +155,8 @@
             const scoreTotal = R + E + N + L;
             const scoreCompleto = `${scoreTotal}${sufixoH}`;
 
-            // Gerar laudo com todas as medidas
-            const laudo = `Nódulo renal ${lado} medindo ${medidaCC} x ${medidaTV} x ${medidaAP} cm (CC x TV x AP), ${textosExofiticidade[document.getElementById('exofiticidade').value]}, ${textosColetor[document.getElementById('coletor').value]}, ${textosLocalizacao[document.getElementById('localizacao').value]} do rim, ${textosPolar[document.getElementById('polar').value]}.`;
+            // Gerar laudo com todas as medidas e descrição da lesão
+            const laudo = `Nódulo renal ${lado} medindo ${medidaCC} x ${medidaTV} x ${medidaAP} cm (CC x TV x AP), ${textosExofiticidade[document.getElementById('exofiticidade').value]}, ${textosColetor[document.getElementById('coletor').value]}, ${textosLocalizacao[document.getElementById('localizacao').value]} do rim, ${textosPolar[document.getElementById('polar').value]}. Lesão heterogênea com realce ao meio de contraste.`;
 
             // Classificar complexidade
             let complexidade = '';
@@ -172,13 +176,26 @@
             // Adicionar informação do hilo se aplicável
             let infoHilo = '';
             if (sufixoH === 'h') {
-                infoHilo = ' - <strong>com envolvimento do hilo renal</strong> (aumenta complexidade cirúrgica)';
+                infoHilo = ' - com envolvimento do hilo renal (aumenta complexidade cirúrgica)';
             }
+
+            // Gerar versão simplificada para copiar e colar
+            const scoreSimplificado = `Escore R.E.N.A.L: ${scoreCompleto} pontos (R${R} + E${E} + N${N} + L${L}${sufixoH ? ' + h' : ''}) - Classificação de Complexidade Cirúrgica: ${complexidade}`;
 
             // Atualizar tela
             document.getElementById('laudo').textContent = laudo;
-            document.getElementById('score').innerHTML = `<span class="${classeComplexidade}">Score: ${scoreCompleto} pontos</span> (R${R} + E${E} + N${N} + L${L}${sufixoH ? ' + h' : ''})`;
+            document.getElementById('score-simplificado').innerHTML = `<strong>${scoreSimplificado}</strong>`;
+            document.getElementById('score-detalhes').innerHTML = `<strong>Score: ${scoreCompleto} pontos</strong> (R${R} + E${E} + N${N} + L${L}${sufixoH ? ' + h' : ''})`;
             document.getElementById('complexidade').innerHTML = `<span class="${classeComplexidade}">Complexidade: ${complexidade}</span>${infoHilo}`;
+        }
+
+        function copiarScore() {
+            const scoreText = document.getElementById('score-simplificado').textContent;
+            navigator.clipboard.writeText(scoreText).then(() => {
+                alert('Score copiado para a área de transferência!');
+            }).catch(err => {
+                console.error('Erro ao copiar: ', err);
+            });
         }
 
         // Atualizar quando qualquer campo mudar
